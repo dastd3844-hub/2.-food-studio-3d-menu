@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Food Studio | 3D Menu</title>
+<style>
+body{margin:0;background:#171512;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#262019}
+h1{color:#e9b45b}
+nav{text-align:center;padding:15px}
+button{background:#e9b45b;border:0;padding:12px 18px;margin:5px;border-radius:20px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px}
+.card{background:#29251f;border-radius:16px;padding:18px;text-align:center}
+.food{font-size:85px;padding:20px}
+.price{color:#e9b45b;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>THE FOOD STUDIO</h1>
+<p>Discover Food in a New Dimension</p>
+</header>
+<nav>
+<button onclick="filter('All')">All</button>
+<button onclick="filter('Burger')">Burgers</button>
+<button onclick="filter('Pizza')">Pizza</button>
+<button onclick="filter('Drinks')">Drinks</button>
+</nav>
+<main class="grid" id="menu"></main>
+<script>
+const foods=[
+{name:"Classic Burger",cat:"Burger",price:199,emoji:"🍔"},
+{name:"Cheese Pizza",cat:"Pizza",price:299,emoji:"🍕"},
+{name:"Cold Coffee",cat:"Drinks",price:129,emoji:"🥤"},
+{name:"Double Burger",cat:"Burger",price:249,emoji:"🍔"}
+];
+function filter(category){
+document.getElementById('menu').innerHTML=foods.filter(f=>category==='All'||f.cat===category).map(f=>`
+<div class="card">
+<div class="food">${f.emoji}</div>
+<h2>${f.name}</h2>
+<p class="price">₹${f.price}</p>
+<p>Demo menu item</p>
+</div>`).join('');
+}
+filter('All');
+</script>
+</body>
+</html>
