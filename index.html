@@ -3,49 +3,108 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Food Studio | 3D Menu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Food Studio 3D Menu</title>
 <style>
-body{margin:0;background:#171512;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#262019}
+body{margin:0;background:#171512;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#29231c}
 h1{color:#e9b45b}
-nav{text-align:center;padding:15px}
-button{background:#e9b45b;border:0;padding:12px 18px;margin:5px;border-radius:20px;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px}
-.card{background:#29251f;border-radius:16px;padding:18px;text-align:center}
-.food{font-size:85px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;padding:20px}
+.card{background:#29251f;border-radius:18px;padding:15px}
+canvas{width:100%;max-width:350px;height:300px;display:block;margin:auto}
 .price{color:#e9b45b;font-weight:bold}
 </style>
 </head>
 <body>
 <header>
 <h1>THE FOOD STUDIO</h1>
-<p>Discover Food in a New Dimension</p>
+<p>Interactive 3D Food Menu</p>
 </header>
-<nav>
-<button onclick="filter('All')">All</button>
-<button onclick="filter('Burger')">Burgers</button>
-<button onclick="filter('Pizza')">Pizza</button>
-<button onclick="filter('Drinks')">Drinks</button>
-</nav>
-<main class="grid" id="menu"></main>
-<script>
-const foods=[
-{name:"Classic Burger",cat:"Burger",price:199,emoji:"🍔"},
-{name:"Cheese Pizza",cat:"Pizza",price:299,emoji:"🍕"},
-{name:"Cold Coffee",cat:"Drinks",price:129,emoji:"🥤"},
-{name:"Double Burger",cat:"Burger",price:249,emoji:"🍔"}
-];
-function filter(category){
-document.getElementById('menu').innerHTML=foods.filter(f=>category==='All'||f.cat===category).map(f=>`
+<div class="grid">
 <div class="card">
-<div class="food">${f.emoji}</div>
-<h2>${f.name}</h2>
-<p class="price">₹${f.price}</p>
-<p>Demo menu item</p>
-</div>`).join('');
+<canvas id="burger"></canvas>
+<h2>Classic 3D Burger</h2>
+<p class="price">₹199</p>
+<p>Drag to rotate the burger</p>
+</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const canvas=document.getElementById('burger');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#29251f');
+
+const camera=new THREE.PerspectiveCamera(40,1,0.1,100);
+camera.position.set(4,4,6);
+camera.lookAt(0,0,0);
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(350,300,false);
+renderer.shadowMap.enabled=true;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x604020,2));
+const light=new THREE.DirectionalLight(0xffffff,3);
+light.position.set(4,6,5);
+scene.add(light);
+
+const burger=new THREE.Group();
+scene.add(burger);
+
+function bun(y,scaleY,color){
+const mesh=new THREE.Mesh(
+new THREE.SphereGeometry(1,48,32),
+new THREE.MeshStandardMaterial({color,roughness:0.65})
+);
+mesh.position.y=y;
+mesh.scale.set(1.5,scaleY,1.25);
+burger.add(mesh);
 }
-filter('All');
+
+function layer(y,radius,height,color){
+const mesh=new THREE.Mesh(
+new THREE.CylinderGeometry(radius,radius,height,48),
+new THREE.MeshStandardMaterial({color,roughness:0.8})
+);
+mesh.position.y=y;
+burger.add(mesh);
+}
+
+bun(0.9,0.65,'#d99a42');
+layer(0.25,1.35,0.22,'#4b2617');
+layer(0.43,1.4,0.16,'#f5c832');
+layer(0.57,1.32,0.12,'#4c9a3c');
+bun(0.8,0.18,'#d99a42');
+
+for(let i=0;i<18;i++){
+const seed=new THREE.Mesh(
+new THREE.SphereGeometry(0.035,12,8),
+new THREE.MeshStandardMaterial({color:'#fff0bd'})
+);
+const angle=i*2.4;
+seed.position.set(Math.cos(angle)*0.9,1.42,Math.sin(angle)*0.8);
+burger.add(seed);
+}
+
+let dragging=false,lastX=0;
+canvas.addEventListener('pointerdown',e=>{
+dragging=true;lastX=e.clientX;
+canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+if(!dragging)return;
+burger.rotation.y+=(e.clientX-lastX)*0.012;
+lastX=e.clientX;
+});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointercancel',()=>dragging=false);
+
+function animate(){
+requestAnimationFrame(animate);
+renderer.render(scene,camera);
+}
+animate();
 </script>
 </body>
 </html>
